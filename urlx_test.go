@@ -72,6 +72,12 @@ func TestParse(t *testing.T) {
 		// Lowercase scheme and host by default. Let net/url normalize URL by default:
 		{in: "hTTp://subSUB.sub.EXAMPLE.COM/x//////y///foo.mp3?c=z&a=x&b=y#t=20", out: "http://subsub.sub.example.com/x//////y///foo.mp3?c=z&a=x&b=y#t=20"},
 
+		// A fully qualified DNS name may end with a single root dot.
+		{in: "API.Example.com.:8443/v1", out: "http://api.example.com.:8443/v1"},
+		{in: "http://example.com../", err: true},
+		{in: "http://a..example.com./", err: true},
+		{in: "http://./", err: true},
+
 		// IDNA Punycode domains.
 		// TODO: net/url escapes all the fields in String() method. Should we fix it?
 		{in: "http://www.žluťoučký-kůň.cz/úpěl-ďábelské-ódy", out: "http://www.%C5%BElu%C5%A5ou%C4%8Dk%C3%BD-k%C5%AF%C5%88.cz/%C3%BAp%C4%9Bl-%C4%8F%C3%A1belsk%C3%A9-%C3%B3dy"},
@@ -140,6 +146,8 @@ func TestURLNormalize(t *testing.T) {
 		err bool
 	}{
 		// Remove unnecessary host dots:
+		{in: "http://example.com./index.html", out: "http://example.com/index.html"},
+		{in: "https://xn--bcher-kva.example.:8443/path", out: "https://bücher.example:8443/path"},
 		// Purell bug? They claim the following works..
 		//{in: "http://..example..com../index.html", out: "http://example.com/index.html"},
 
